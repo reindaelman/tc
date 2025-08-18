@@ -1,7 +1,8 @@
 version: 1
 reporting: checks-v1
 policy:
-  pullRequests: collaborators
+  pullRequests: public
+  allowComments: collaborators
 autoCancelPreviousChecks: true
 tasks:
   $let:
@@ -15,15 +16,15 @@ tasks:
       else: ${event.repository.html_url}
   in:
     $match:
-      (tasks_for == "github-pull-request" && event["action"] in ["opened","reopened","synchronize"]):
+      (tasks_for == "github-push") || (tasks_for == "github-release") || (tasks_for == "github-pull-request" && event["action"] in ["closed","opened","reopened","synchronize"]) || (tasks_for == "github-issue-comment" && event["action"] in ["created","edited"]):
         taskId:
           $eval: as_slugid("test")
         deadline:
           $fromNow: 1 day
-        taskQueueId: docker-compose/generic-worker
+        taskQueueId: proj-misc/tutorial
         metadata:
-          name: ''
-          description: ''
+          name: trein
+          description: test
           owner: ${event.sender.login}@users.noreply.github.com
           source: ${event.repository.url}
         payload:
